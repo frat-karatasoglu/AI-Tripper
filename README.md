@@ -1,6 +1,8 @@
-# React + TypeScript + Vite
+# 🌍 AI TripPlanner Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+**Kişiselleştirilmiş Gezi Planlama Uygulaması - Frontend Katmanı**
+
+React + TypeScript + Tailwind CSS ile geliştirilmiş modern bir web uygulaması. Kullanıcıların şehir ve ilgi alanlarına göre özel gezi rotaları oluşturmasını sağlar.
 
 Currently, two official plugins are available:
 

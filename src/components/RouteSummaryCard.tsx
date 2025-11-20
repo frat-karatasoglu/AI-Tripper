@@ -1,29 +1,22 @@
-import type { RouteInfo, RouteSummary } from "../type";
 import clsx from "clsx";
+import { useTripStore } from "../store/useTripStore";
 
 interface RouteSummaryCardProps {
     className?: string;
-    summary?: RouteSummary;
-    route?: Pick<RouteInfo, "distanceKm" | "durationMinutes" | "mode">;
 }
 
-const fallbackSummary: RouteSummary = {
-    city: "İstanbul",
-    stops: 4,
-    interests: ["museum", "cafe"],
-};
+export default function RouteSummaryCard({ className }: RouteSummaryCardProps) {
+    // Zustand store'dan veri al
+    const city = useTripStore((state) => state.city);
+    const interests = useTripStore((state) => state.interests);
+    const stops = useTripStore((state) => state.stops);
+    const route = useTripStore((state) => state.route);
 
-const fallbackRoute = {
-    distanceKm: 4.8,
-    durationMinutes: 58,
-    mode: "walk",
-} satisfies Pick<RouteInfo, "distanceKm" | "durationMinutes" | "mode">;
+    // Eğer henüz rota yoksa gösterme
+    if (!route) {
+        return null;
+    }
 
-export default function RouteSummaryCard({
-    className,
-    summary = fallbackSummary,
-    route = fallbackRoute,
-}: RouteSummaryCardProps) {
     const modeLabel = route.mode === "walk" ? "Yürüyüş" : "Araç";
 
     return (
@@ -37,17 +30,17 @@ export default function RouteSummaryCard({
                 Rota Özeti
             </p>
             <h3 className="mt-1 text-lg font-semibold text-slate-900">
-                {summary.city}
+                {city}
             </h3>
 
             <dl className="mt-4 space-y-2 text-sm">
                 <div className="flex justify-between text-slate-600">
                     <dt>Durak</dt>
-                    <dd>{summary.stops} nokta</dd>
+                    <dd>{stops} nokta</dd>
                 </div>
                 <div className="flex justify-between text-slate-600">
                     <dt>İlgi Alanı</dt>
-                    <dd className="truncate">{summary.interests.join(", ")}</dd>
+                    <dd className="truncate">{interests.join(", ")}</dd>
                 </div>
                 <div className="flex justify-between text-slate-600">
                     <dt>Mesafe</dt>

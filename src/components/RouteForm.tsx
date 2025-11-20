@@ -1,5 +1,6 @@
-import { useState } from "react";
 import type { TravelMode } from "../type";
+import { useTripStore } from "../store/useTripStore";
+import { useCreateRoute } from "../hooks/useCreateRoute";
 
 const INTEREST_OPTIONS = [
     { id: "museum", label: "Müze" },
@@ -10,20 +11,46 @@ const INTEREST_OPTIONS = [
 ];
 
 export default function RouteForm() {
-    const [city, setCity] = useState("İstanbul");
-    const [interests, setInterests] = useState<string[]>(["museum"]);
-    const [stops, setStops] = useState(4);
-    const [mode, setMode] = useState<TravelMode>("walk");
+    // Zustand store'dan state ve action'ları al
+    const city = useTripStore((state) => state.city);
+    const interests = useTripStore((state) => state.interests);
+    const stops = useTripStore((state) => state.stops);
+    const mode = useTripStore((state) => state.mode);
+    const isLoading = useTripStore((state) => state.isLoading);
+    const error = useTripStore((state) => state.error);
 
+    const setCity = useTripStore((state) => state.setCity);
+    const setInterests = useTripStore((state) => state.setInterests);
+    const setStops = useTripStore((state) => state.setStops);
+    const setMode = useTripStore((state) => state.setMode);
+
+    // React Query mutation hook
+    const { mutate: createRoute } = useCreateRoute();
+
+    // İlgi alanı ekle/çıkar
     const toggleInterest = (id: string) => {
-        setInterests((prev) =>
-            prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
-        );
+        const newInterests = interests.includes(id)
+            ? interests.filter((item) => item !== id)
+            : [...interests, id];
+        setInterests(newInterests);
     };
 
+    // Form submit - Backend'e istek at
     const handleSubmit = (event: React.FormEvent) => {
         event.preventDefault();
-        console.log({ city, interests, stops, mode });
+
+        // Validation
+        if (!city.trim()) {
+            alert("Lütfen bir şehir girin");
+            return;
+        }
+        if (interests.length === 0) {
+            alert("Lütfen en az bir ilgi alanı seçin");
+            return;
+        }
+
+        // Backend'e istek gönder
+        createRoute({ city, interests, stops, mode });
     };
 
     return (
@@ -111,10 +138,18 @@ export default function RouteForm() {
 
             <button
                 type="submit"
-                className="w-full rounded-2xl bg-emerald-500 py-3 text-base font-semibold text-white shadow-lg shadow-emerald-500/30 transition hover:bg-emerald-600"
+                disabled={isLoading}
+                className="w-full rounded-2xl bg-emerald-500 py-3 text-base font-semibold text-white shadow-lg shadow-emerald-500/30 transition hover:bg-emerald-600 disabled:cursor-not-allowed disabled:opacity-50"
             >
-                Rota Oluştur
+                {isLoading ? "Rota Oluşturuluyor..." : "Rota Oluştur"}
             </button>
+
+            {/* Hata mesajı göster */}
+            {error && (
+                <div className="rounded-2xl bg-red-50 border border-red-200 p-4 text-sm text-red-700">
+                    <strong>Hata:</strong> {error}
+                </div>
+            )}
         </form>
     );
 }
